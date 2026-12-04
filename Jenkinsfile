@@ -1,5 +1,10 @@
+
 pipeline {
     agent any
+
+    tools {
+        nodejs 'NodeJS-22'
+    }
 
     stages {
         stage('Checkout') {
@@ -11,6 +16,8 @@ pipeline {
         stage('Build Backend') {
             steps {
                 dir('pqrs-backend') {
+                    sh 'node --version'
+                    sh 'npm --version'
                     sh 'npm ci'
                     sh 'npm run build'
                 }
