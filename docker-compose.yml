@@ -74,7 +74,8 @@ volumes:
 
 networks:
   publica:
-    driver: bridge
+      external: true
+      name: red_publica
   interna:
     driver: bridge
     internal: true
