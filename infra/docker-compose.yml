@@ -1,0 +1,43 @@
+services:
+
+  nginx:
+    image: nginx:stable
+    container_name: nginx-proxy
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+
+    depends_on:
+      - jenkins
+
+    networks:
+      - publica
+
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    container_name: jenkins
+    restart: unless-stopped
+
+    volumes:
+      - jenkins-data:/var/jenkins_home
+
+    expose:
+      - "8080"
+      - "50000"
+
+    networks:
+      - publica
+
+volumes:
+  jenkins-data:
+
+networks:
+  publica:
+    driver: bridge
