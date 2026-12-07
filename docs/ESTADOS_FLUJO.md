@@ -1,6 +1,6 @@
 # Flujo de estados — Sistema PQRS
 
-## Descripción general
+## Explicacion general general
 
 Una máquina de estados es un modelo matemático que define el comportamiento de un sistema mediante un conjunto de estados y transiciones válidas entre ellos. En el contexto del sistema PQRS, la máquina de estados garantiza que cada solicitud siga un ciclo de vida coherente, evitando transiciones incoherentes como pasar de "cerrado" a "pendiente" o de "resuelto" de vuelta a "en proceso".
 
