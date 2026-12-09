@@ -6,8 +6,12 @@ export class SeedInitialUsers1780094000000 implements MigrationInterface {
   name = 'SeedInitialUsers1780094000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
-    // Usa el mismo seeder manual y la transacción de esta migración.
-    await seedUsers(queryRunner.manager);
+    // El seeding es opcional y se controla con LOAD_TEST_DATA.
+    // Si la migración ya se aplicó, el comando de inicio ejecuta el seeder
+    // cuando LOAD_TEST_DATA=true.
+    if (process.env.LOAD_TEST_DATA === 'true') {
+      await seedUsers(queryRunner.manager);
+    }
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
