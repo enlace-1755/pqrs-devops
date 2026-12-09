@@ -57,6 +57,9 @@ services:
     restart: unless-stopped
 
   frontend:
+    environment:
+      NG_ALLOWED_HOSTS: ${FRONTEND_ALLOWED_HOSTS}
+      NG_TRUST_PROXY_HEADERS: ${FRONTEND_TRUSTED_HEADERS}
     build:
       context: ./pqrs-frontend
     container_name: pqrs_frontend
