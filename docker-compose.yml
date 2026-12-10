@@ -22,6 +22,13 @@ services:
   backend:
     build:
       context: ./pqrs-backend
+    image: pqrs-backend:${IMAGE_TAG:-latest}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(()=>process.exit(0)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
     container_name: pqrs_backend
     mem_limit: 512m
     environment:
@@ -48,7 +55,7 @@ services:
     ports:
       - "${BIND_IP:-127.0.0.1}:${BACKEND_PORT:-3000}:3000"
     volumes:
-      - ./pqrs-backend/uploads:/app/uploads
+      - uploads_data:/app/uploads
     depends_on:
       postgres:
         condition: service_healthy
@@ -63,6 +70,13 @@ services:
       NG_TRUST_PROXY_HEADERS: ${FRONTEND_TRUSTED_HEADERS}
     build:
       context: ./pqrs-frontend
+    image: pqrs-frontend:${IMAGE_TAG:-latest}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000').then(()=>process.exit(0)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
     container_name: pqrs_frontend
     mem_limit: 256m
     ports:
@@ -75,6 +89,7 @@ services:
 
 volumes:
   postgres_data:
+  uploads_data:
 
 networks:
   publica:
