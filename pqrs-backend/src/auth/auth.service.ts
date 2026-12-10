@@ -13,6 +13,7 @@ import { User } from '../users/entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { JwtPayload } from './interfaces/jwt-payload.interface';
 import { EmailService } from '../notifications/email.service';
+import { getBcryptRounds } from '../common/utils/bcrypt-rounds';
 
 @Injectable()
 export class AuthService {
@@ -39,7 +40,7 @@ export class AuthService {
       throw new ConflictException('Este correo ya está registrado.');
     }
 
-    const rounds = this.config.get<number>('BCRYPT_ROUNDS') ?? 12;
+    const rounds = getBcryptRounds(this.config);
     const passwordHash = await bcrypt.hash(registerDto.password, rounds);
 
     const user = this.usersRepo.create({

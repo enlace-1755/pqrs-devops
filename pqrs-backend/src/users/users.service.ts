@@ -6,6 +6,7 @@ import { User } from './entities/user.entity';
 import { RegisterDto } from '../auth/dto/register.dto';
 import * as bcrypt from 'bcrypt';
 import { EmailService } from '../notifications/email.service';
+import { getBcryptRounds } from '../common/utils/bcrypt-rounds';
 
 @Injectable()
 export class UsersService {
@@ -26,7 +27,7 @@ export class UsersService {
 
   async create(registerDto: RegisterDto): Promise<User> {
     const { nombre, email, password } = registerDto;
-    const rounds = this.config.get<number>('BCRYPT_ROUNDS') ?? 12;
+    const rounds = getBcryptRounds(this.config);
     const passwordHash = await bcrypt.hash(password, rounds);
 
     const user = this.userRepository.create({
@@ -39,7 +40,7 @@ export class UsersService {
   }
 
   async createAdminUser(nombre: string, email: string, password: string, rol: string): Promise<User> {
-    const rounds = this.config.get<number>('BCRYPT_ROUNDS') ?? 12;
+    const rounds = getBcryptRounds(this.config);
     const passwordHash = await bcrypt.hash(password, rounds);
 
     const user = this.userRepository.create({
@@ -75,7 +76,7 @@ export class UsersService {
       throw new BadRequestException('La nueva contraseña no puede ser igual a la actual.');
     }
 
-    const rounds = this.config.get<number>('BCRYPT_ROUNDS') ?? 12;
+    const rounds = getBcryptRounds(this.config);
     user.passwordHash = await bcrypt.hash(dto.newPassword, rounds);
     user.refreshTokenHash = null; // Revocar sesiones activas
 

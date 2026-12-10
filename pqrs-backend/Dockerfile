@@ -15,4 +15,4 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 RUN mkdir -p uploads/pqrs
 EXPOSE 3000
-CMD ["sh", "-c", "npm run migration:run && node dist/main.js"]
+CMD ["sh", "-c", "npm run migration:run && if [ \"$LOAD_TEST_DATA\" = \"true\" ]; then npm run seed; else echo 'LOAD_TEST_DATA=false; skipping sample data'; fi && node dist/main.js"]

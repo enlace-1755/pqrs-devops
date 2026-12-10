@@ -127,10 +127,20 @@ export class RegisterComponent {
         if (err.status === 409) {
           this.errorMessage.set('Este correo ya está registrado.');
           this.registerForm.get('email')?.setErrors({ emailTaken: true });
-        } else {
+        } else if (err.status === 0) {
           this.errorMessage.set(
-            'Ha ocurrido un error de conexión. Por favor, inténtelo más tarde.',
+            'No fue posible conectar con el servidor. Verifique su conexión e inténtelo de nuevo.',
           );
+        } else if (err.status >= 500) {
+          this.errorMessage.set(
+            'Ocurrió un error interno al crear la cuenta. Inténtelo más tarde.',
+          );
+        } else {
+          const apiMessages = err.error?.mensajes ?? err.error?.message;
+          const message = Array.isArray(apiMessages)
+            ? apiMessages.join(' ')
+            : apiMessages;
+          this.errorMessage.set(message || 'No se pudo completar el registro.');
         }
       },
     });
