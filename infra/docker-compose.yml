@@ -19,8 +19,11 @@ services:
     networks:
       - publica
 
-  jenkins:
-    image: jenkins/jenkins:lts
+jenkins:
+    build: ./jenkins
+    image: pqrs-jenkins:lts
+    group_add:
+      - "${DOCKER_GID:?Define DOCKER_GID en infra/.env}"
     container_name: jenkins
     restart: unless-stopped
 

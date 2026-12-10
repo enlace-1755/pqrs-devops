@@ -48,5 +48,14 @@ pipeline {
                 }
             }
         }
+        
+        stage('Docker Build') {
+            steps {
+                withCredentials([file(credentialsId: 'pqrs-env', variable: 'ENV_FILE')]) {
+                    sh 'docker compose --env-file "$ENV_FILE" build'
+                }
+                sh 'docker images "pqrs-*"'
+            }
+        }
     }
 }
