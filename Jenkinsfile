@@ -51,6 +51,9 @@ pipeline {
         
         stage('Docker Build') {
             steps {
+                script {
+                    env.IMAGE_TAG = "${env.BUILD_NUMBER}-${sh(script: 'git rev-parse --short HEAD', returnStdout: true).trim()}"
+                }
                 withCredentials([file(credentialsId: 'pqrs-env', variable: 'ENV_FILE')]) {
                     sh 'docker compose --env-file "$ENV_FILE" build'
                 }
