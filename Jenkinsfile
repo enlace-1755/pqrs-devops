@@ -78,7 +78,7 @@ pipeline {
                 sh 'docker ps --format "table {{.Names}}\t{{.Ports}}\t{{.Networks}}"'
                 withCredentials([file(credentialsId: 'pqrs-env', variable: 'ENV_FILE')]) {
                     // Frena el despliegue si la credencial no es la de producción
-                    sh 'grep -Eq "^FRONTEND_URL=http://localhost:8081" "$ENV_FILE"'
+                    sh 'grep -Eq "^FRONTEND_URL=https://enlace-1755.tech" "$ENV_FILE"'
                     sh 'docker compose --env-file "$ENV_FILE" up -d --no-build --wait --wait-timeout 180'
                     sh 'docker exec nginx-proxy nginx -s reload'
                     sh 'docker compose --env-file "$ENV_FILE" ps'
