@@ -361,16 +361,4 @@ pqrs-devops/
 | `docker-compose.dev.yml`   | Configuración para el entorno local de desarrollo.                              |
 | `.env.example`             | Plantilla de variables de entorno necesarias para configurar la aplicación.     |
 
-## 8. Acceso a la aplicación
 
-La plataforma se encuentra disponible mediante el siguiente enlace:
-
-\<p align="center">   \<a href="[https://enlace-1755.tech](https://enlace-1755.tech)">     \<strong>[https://enlace-1755.tech](https://enlace-1755.tech)\</strong>   \</a> \</p>
-
-Repositorio: [enlace-1755/pqrs-devops](https://github.com/enlace-1755/pqrs-devops)
-
----
-
-\<p align="center">
-&#x20; \<strong>PQRS — Tecnología para mejorar la gestión y atención de la comunidad universitaria.\</strong>
-\</p>
