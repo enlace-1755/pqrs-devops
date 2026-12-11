@@ -60,5 +60,19 @@ pipeline {
                 sh 'docker images "pqrs-*"'
             }
         }
+
+        stage('Entrega') {
+            when {
+                expression { (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '') ==~ /(origin\/)?(develop|feature\/despliegue)/ }
+            }
+            steps {
+                echo "Entrega de backend y frontend, version ${env.IMAGE_TAG}"
+                sh 'docker compose ls'
+                sh 'docker ps --format "table {{.Names}}\t{{.Ports}}\t{{.Networks}}"'
+                withCredentials([file(credentialsId: 'pqrs-env', variable: 'ENV_FILE')]) {
+                    sh 'docker compose --env-file "$ENV_FILE" config --quiet'
+                }
+            }
+        }
     }
 }
