@@ -5,6 +5,13 @@ pipeline {
     tools {
         nodejs 'NodeJS-22'
     }
+    options {
+        disableConcurrentBuilds()
+    }
+
+    environment {
+        COMPOSE_PROJECT_NAME = 'pqrs-devops'
+    }
 
     stages {
         stage('Checkout') {
@@ -70,7 +77,11 @@ pipeline {
                 sh 'docker compose ls'
                 sh 'docker ps --format "table {{.Names}}\t{{.Ports}}\t{{.Networks}}"'
                 withCredentials([file(credentialsId: 'pqrs-env', variable: 'ENV_FILE')]) {
-                    sh 'docker compose --env-file "$ENV_FILE" config --quiet'
+                    // Frena el despliegue si la credencial no es la de producción
+                    sh 'grep -Eq "^FRONTEND_URL=.*enlace-1755.tech" "$ENV_FILE"'
+                    sh 'docker compose --env-file "$ENV_FILE" up -d --no-build --wait --wait-timeout 180'
+                    sh 'docker exec nginx-proxy nginx -s reload'
+                    sh 'docker compose --env-file "$ENV_FILE" ps'
                 }
             }
         }
