@@ -1,14 +1,27 @@
 # PQRS | Sistema de Peticiones, Quejas, Reclamos y Sugerencias
 
-\<p align="center">   \<img src="[https://img.shields.io/badge/Proyecto-PQRS-2563EB?style=for-the-badge](https://img.shields.io/badge/Proyecto-PQRS-2563EB?style=for-the-badge)" alt="Proyecto PQRS">   \<img src="[https://img.shields.io/badge/Backend-NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white](https://img.shields.io/badge/Backend-NestJS-E0234E?style=for-the-badge\&logo=nestjs\&logoColor=white)" alt="NestJS">   \<img src="[https://img.shields.io/badge/Frontend-Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white](https://img.shields.io/badge/Frontend-Angular-DD0031?style=for-the-badge\&logo=angular\&logoColor=white)" alt="Angular">   \<img src="[https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white](https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge\&logo=postgresql\&logoColor=white)" alt="PostgreSQL">   \<img src="[https://img.shields.io/badge/Containers-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white](https://img.shields.io/badge/Containers-Docker-2496ED?style=for-the-badge\&logo=docker\&logoColor=white)" alt="Docker">   \<img src="[https://img.shields.io/badge/CI%2FCD-Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white](https://img.shields.io/badge/CI%2FCD-Jenkins-D24939?style=for-the-badge\&logo=jenkins\&logoColor=white)" alt="Jenkins"> \</p>
+<p align="center">
+  <img src="https://img.shields.io/badge/Proyecto-PQRS-2563EB?style=for-the-badge" alt="Proyecto PQRS">
+  <img src="https://img.shields.io/badge/Backend-NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white" alt="NestJS">
+  <img src="https://img.shields.io/badge/Frontend-Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular">
+  <img src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/Containers-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker">
+  <img src="https://img.shields.io/badge/CI%2FCD-Jenkins-D24939?style=for-the-badge&logo=jenkins&logoColor=white" alt="Jenkins">
+</p>
 
-\<p align="center">   \<strong>Una plataforma para centralizar, gestionar y realizar seguimiento a las solicitudes de la comunidad universitaria, desplegada mediante contenedores e integración continua.\</strong> \</p>
+<p align="center">
+  <strong>Una plataforma para centralizar, gestionar y realizar seguimiento a las solicitudes de la comunidad universitaria, desplegada mediante contenedores e integración continua.</strong>
+</p>
 
-\<p align="center">
-&#x20; \<a href="[https://enlace-1755.tech](https://enlace-1755.tech)">\<strong>Aplicación en producción: [https://enlace-1755.tech](https://enlace-1755.tech)\</strong>\</a>
-\</p>
+<p align="center">
+  <a href="https://enlace-1755.tech">
+    <strong>Aplicación en producción: https://enlace-1755.tech</strong>
+  </a>
+</p>
 
 ---
+
+
 
 ## 1. Sobre el proyecto
 
