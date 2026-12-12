@@ -1,10 +1,35 @@
 def githubCheck(String name, String description, Closure body) {
-    gitStatusWrapper(
-        credentialsId: 'github-token',
-        gitHubContext: "Jenkins / ${name}",
-        description: description
-    ) {
+    publishChecks(
+        name: "Jenkins / ${name}",
+        title: name,
+        summary: description,
+        status: 'IN_PROGRESS',
+        detailsURL: env.BUILD_URL
+    )
+
+    try {
         body()
+
+        publishChecks(
+            name: "Jenkins / ${name}",
+            title: name,
+            summary: "${description} - Completed successfully",
+            status: 'COMPLETED',
+            conclusion: 'SUCCESS',
+            detailsURL: env.BUILD_URL
+        )
+    } catch (Exception err) {
+        publishChecks(
+            name: "Jenkins / ${name}",
+            title: name,
+            summary: "${description} - Failed",
+            text: err.toString(),
+            status: 'COMPLETED',
+            conclusion: 'FAILURE',
+            detailsURL: env.BUILD_URL
+        )
+
+        throw err
     }
 }
 
