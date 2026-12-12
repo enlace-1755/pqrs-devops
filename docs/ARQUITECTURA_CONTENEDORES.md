@@ -2,6 +2,8 @@
 
 Este documento describe la arquitectura local del sistema PQRS: qué hace cada contenedor, cómo se comunican, qué puertos usan, dónde guardan datos y qué variables necesitan.
 
+-- XD
+
 La definición principal está en [`docker-compose.yml`](./docker-compose.yml), las reglas de entrada en [`nginx/default.conf`](./nginx/default.conf), y los Dockerfiles de cada aplicación en [`pqrs-backend/Dockerfile`](./pqrs-backend/Dockerfile) y [`pqrs-frontend/Dockerfile`](./pqrs-frontend/Dockerfile).
 
 ## Vista rápida
