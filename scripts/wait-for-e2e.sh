@@ -13,7 +13,10 @@ probe() {
   local url="$1"
   local result
 
-  if result=$(curl --silent --show-error --connect-timeout 3 \
+  # Jenkins may define HTTP_PROXY/HTTPS_PROXY for outbound traffic. The E2E
+  # service name is only reachable on Docker's private network, so bypass any
+  # configured proxy for these internal health checks.
+  if result=$(curl --noproxy '*' --silent --show-error --connect-timeout 3 \
     --max-time "${REQUEST_TIMEOUT_SECONDS}" \
     --output /dev/null --write-out '%{http_code}' "${url}" 2>&1); then
     printf '%s' "${result}"
