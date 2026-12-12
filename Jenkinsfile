@@ -43,15 +43,9 @@ pipeline {
     tools {
         nodejs 'NodeJS-22'
     }
-    options {
-        disableConcurrentBuilds()
-    }
 
     environment {
         COMPOSE_PROJECT_NAME = 'pqrs-devops'
-    }
-
-    environment {
         E2E_PROJECT = "pqrs-e2e-${env.JOB_BASE_NAME.hashCode().abs()}-${env.BUILD_NUMBER}"
         E2E_RUN_ID = "${env.JOB_BASE_NAME.hashCode().abs()}-${env.BUILD_NUMBER}"
     }
