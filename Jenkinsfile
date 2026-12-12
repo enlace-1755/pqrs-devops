@@ -1,4 +1,3 @@
-groovy
 def githubCheck(String name, String description, Closure body) {
     gitStatusWrapper(
         credentialsId: 'github-token',
