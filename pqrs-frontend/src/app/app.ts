@@ -11,4 +11,3 @@ import { ToastComponent } from './shared/components/toast/toast.component';
 export class App {
   protected readonly title = signal('pqrs-frontend');
 }
-}

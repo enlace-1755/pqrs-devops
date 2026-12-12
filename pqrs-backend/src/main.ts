@@ -85,4 +85,3 @@ async function bootstrap() {
   console.log(`Swagger Docs: http://localhost:${port}/api/docs`);
 }
 bootstrap();
-}
