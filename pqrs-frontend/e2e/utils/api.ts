@@ -13,7 +13,7 @@ export interface FilePayload {
 }
 
 export const API_BASE =
-  process.env.E2E_API_URL ?? 'http://localhost:8088/api';
+  process.env.E2E_API_URL ?? 'http://localhost:13000/api';
 
 export interface ApiUser {
   id: string;

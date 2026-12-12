@@ -1,7 +1,7 @@
 import request from 'supertest';
 
-export const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:8088';
-export const API_BASE_URL = process.env.E2E_API_URL ?? `${BASE_URL}/api`;
+export const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:14000';
+export const API_BASE_URL = process.env.E2E_API_URL ?? 'http://localhost:13000/api';
 
 export interface ApiResponse<T = any> {
   status: number;

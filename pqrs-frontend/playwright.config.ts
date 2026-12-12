@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:8088';
+const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:14000';
 
 export default defineConfig({
   testDir: './e2e/specs',
