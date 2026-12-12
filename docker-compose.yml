@@ -2,26 +2,99 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: pqrs_postgres
-
+    mem_limit: 256m
     environment:
-      POSTGRES_USER: pqrs_user
-      POSTGRES_PASSWORD: pqrs_pass
-      POSTGRES_DB: pqrs
-
-    ports:
-      - "5433:5432"
-
+      POSTGRES_USER: ${DB_USER:?Define DB_USER en .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      POSTGRES_DB: ${DB_NAME:?Define DB_NAME en .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U pqrs_user -d pqrs"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:?Define DB_USER en .env} -d ${DB_NAME:?Define DB_NAME en .env}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 10s
+    networks:
+      - interna
+    restart: unless-stopped
 
+  backend:
+    build:
+      context: ./pqrs-backend
+    image: pqrs-backend:${IMAGE_TAG:-latest}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(()=>process.exit(0)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    container_name: pqrs_backend
+    mem_limit: 512m
+    environment:
+      NODE_ENV: ${NODE_ENV:?Define NODE_ENV en .env}
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: ${DB_USER:?Define DB_USER en .env}
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      DB_NAME: ${DB_NAME:?Define DB_NAME en .env}
+
+      SMTP_SERVER: ${SMTP_SERVER}
+      SMTP_PORT: ${SMTP_PORT}
+      EMAIL_USER: ${EMAIL_USER}
+      EMAIL_PASS: ${EMAIL_PASS}
+
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Define JWT_REFRESH_SECRET en .env}
+      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      FRONTEND_URL: ${FRONTEND_URL:?Define FRONTEND_URL en .env}
+      BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+      LOAD_TEST_DATA: ${LOAD_TEST_DATA:-false}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${BACKEND_PORT:-3000}:3000"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - publica
+      - interna
+    restart: unless-stopped
+
+  frontend:
+    environment:
+      NG_ALLOWED_HOSTS: ${FRONTEND_ALLOWED_HOSTS}
+      NG_TRUST_PROXY_HEADERS: ${FRONTEND_TRUSTED_HEADERS}
+    build:
+      context: ./pqrs-frontend
+    image: pqrs-frontend:${IMAGE_TAG:-latest}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000').then(()=>process.exit(0)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    container_name: pqrs_frontend
+    mem_limit: 256m
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${FRONTEND_PORT:-4000}:4000"
+    depends_on:
+      - backend
+    networks:
+      - publica
     restart: unless-stopped
 
 volumes:
   postgres_data:
+  uploads_data:
+
+networks:
+  publica:
+      external: true
+      name: red_publica
+  interna:
+    driver: bridge
+    internal: true
