@@ -29,6 +29,12 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
+import {
+  THROTTLE_ATTACH_LIMIT,
+  THROTTLE_ATTACH_TTL,
+  THROTTLE_CREATE_LIMIT,
+  THROTTLE_CREATE_TTL,
+} from '../common/constants/throttle.constants';
 import { PqrsService } from './pqrs.service';
 import { HistorialService } from './historial.service';
 import { FilesService } from '../files/files.service';
@@ -78,7 +84,7 @@ export class PqrsController {
    */
   @Post()
   @HttpCode(HttpStatus.CREATED)
-  @Throttle({ default: { limit: 5, ttl: 60000 } })
+  @Throttle({ default: { limit: THROTTLE_CREATE_LIMIT, ttl: THROTTLE_CREATE_TTL } })
   @UseInterceptors(FilesInterceptor('files', MAX_FILES_PER_PQRS, multerOptions()))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Crear una nueva PQRS con archivos adjuntos' })
@@ -204,7 +210,7 @@ export class PqrsController {
    */
   @Post(':id/attachments')
   @HttpCode(HttpStatus.CREATED)
-  @Throttle({ default: { limit: 10, ttl: 3600000 } })
+  @Throttle({ default: { limit: THROTTLE_ATTACH_LIMIT, ttl: THROTTLE_ATTACH_TTL } })
   @UseInterceptors(FilesInterceptor('files', MAX_FILES_PER_PQRS, multerOptions()))
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Agregar archivos adicionales a una PQRS (PDF, JPG, PNG, DOCX)' })

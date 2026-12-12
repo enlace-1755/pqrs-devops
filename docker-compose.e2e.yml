@@ -1,0 +1,32 @@
+services:
+  postgres:
+    container_name: pqrs_e2e_postgres_${E2E_RUN_ID:-local}
+    restart: "no"
+
+  backend:
+    container_name: pqrs_e2e_backend_${E2E_RUN_ID:-local}
+    restart: "no"
+    environment:
+      NODE_ENV: test
+      BCRYPT_ROUNDS: 4
+      LOAD_TEST_DATA: "true"
+      FRONTEND_URL: ${FRONTEND_URL:-http://127.0.0.1:14000}
+      DISABLE_RATE_LIMIT: "true"
+    volumes:
+      - e2e_uploads:/app/uploads
+
+  frontend:
+    container_name: pqrs_e2e_frontend_${E2E_RUN_ID:-local}
+    restart: "no"
+    build:
+      args:
+        BUILD_CONFIGURATION: production,e2e
+
+volumes:
+  e2e_uploads:
+
+networks:
+  publica:
+    name: pqrs_e2e_public_${E2E_RUN_ID:-local}
+    external: false
+    driver: bridge
