@@ -10,7 +10,7 @@ services:
       NODE_ENV: test
       BCRYPT_ROUNDS: 4
       LOAD_TEST_DATA: "true"
-      FRONTEND_URL: http://localhost:${E2E_PORT:-8088}
+      FRONTEND_URL: ${FRONTEND_URL:-http://127.0.0.1:14000}
       DISABLE_RATE_LIMIT: "true"
     volumes:
       - e2e_uploads:/app/uploads
@@ -18,20 +18,9 @@ services:
   frontend:
     container_name: pqrs_e2e_frontend_${E2E_RUN_ID:-local}
     restart: "no"
-
-  proxy:
-    image: nginx:stable
-    container_name: pqrs_e2e_proxy_${E2E_RUN_ID:-local}
-    restart: "no"
-    ports:
-      - "${BIND_IP:-127.0.0.1}:${E2E_PORT:-8088}:80"
-    volumes:
-      - ./infra/nginx/conf.e2e:/etc/nginx/conf.d:ro
-    depends_on:
-      - backend
-      - frontend
-    networks:
-      - publica
+    build:
+      args:
+        BUILD_CONFIGURATION: production,e2e
 
 volumes:
   e2e_uploads:

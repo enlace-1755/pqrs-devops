@@ -10,7 +10,7 @@ export const SEED_USERS = {
 
 export function uniqueSuffix(): string {
   counter += 1;
-  return `${Date.now()}-${counter}`;
+  return `${Date.now()}-${process.pid}-${counter}`;
 }
 
 export function uniqueEmail(prefix = 'e2e'): string {
