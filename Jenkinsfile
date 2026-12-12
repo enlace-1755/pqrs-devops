@@ -179,9 +179,6 @@ pipeline {
             // Desplegar servicios
             sh 'docker compose --env-file "$ENV_FILE" up -d --no-build --wait --wait-timeout 180'
 
-            // Recargar Nginx
-            sh 'docker exec nginx-proxy nginx -s reload'
-
             // Mostrar estado de los servicios
             sh 'docker compose --env-file "$ENV_FILE" ps'
             sh 'docker ps --format "table {{.Names}}\\t{{.Status}}\\t{{.Networks}}"'
