@@ -157,68 +157,97 @@ pipeline {
         }
 
         stage('Entrega') {
-    when {
-        expression {
-            env.BRANCH_NAME == 'main' ||
-            (!env.BRANCH_NAME && env.GIT_BRANCH in ['main', 'origin/main', 'refs/remotes/origin/main'])
+            when {
+                expression {
+                    env.BRANCH_NAME == 'main' ||
+                    (!env.BRANCH_NAME && env.GIT_BRANCH in ['main', 'origin/main', 'refs/remotes/origin/main'])
+                }
+            }
+            steps {
+                script {
+                    githubCheck('Docker Deployment', 'Deploying application containers') {
+                        echo "Entrega de backend y frontend, version ${env.IMAGE_TAG}"
+
+                        withCredentials([file(credentialsId: 'pqrs-env', variable: 'ENV_FILE')]) {
+                            // Confirmar que la credencial corresponde a producción.
+                            sh 'grep -Eq "^FRONTEND_URL=https://enlace-1755.tech" "$ENV_FILE"'
+
+                            // Iniciar servicios y esperar a que sus healthchecks estén sanos.
+                            sh 'docker compose --env-file "$ENV_FILE" up -d --no-build --wait --wait-timeout 180'
+                            sh 'docker compose --env-file "$ENV_FILE" ps'
+                            sh 'docker ps --format "table {{.Names}}\\t{{.Status}}\\t{{.Networks}}"'
+
+                            // Verificar comunicación Backend - PostgreSQL.
+                            sh '''
+                            docker exec pqrs_backend node -e '
+                            const net = require("net");
+                            const s = net.connect({host:"pqrs_postgres",port:5432,timeout:5000}, () => {
+                                console.log("OK: Backend conectado con PostgreSQL");
+                                s.end();
+                            });
+                            s.on("error", e => {
+                                console.error("ERROR Backend-PostgreSQL:", e.message);
+                                process.exit(1);
+                            });
+                            s.on("timeout", () => {
+                                console.error("ERROR: Tiempo agotado Backend-PostgreSQL");
+                                s.destroy();
+                                process.exit(1);
+                            });
+                            '
+                            '''
+
+                            // Verificar comunicación Frontend - Backend.
+                            sh '''
+                            docker exec pqrs_frontend node -e '
+                            const net = require("net");
+                            const s = net.connect({host:"pqrs_backend",port:3000,timeout:5000}, () => {
+                                console.log("OK: Frontend conectado con Backend");
+                                s.end();
+                            });
+                            s.on("error", e => {
+                                console.error("ERROR Frontend-Backend:", e.message);
+                                process.exit(1);
+                            });
+                            s.on("timeout", () => {
+                                console.error("ERROR: Tiempo agotado Frontend-Backend");
+                                s.destroy();
+                                process.exit(1);
+                            });
+                            '
+                            '''
+                        }
+                    }
+
+                    githubCheck('Container PostgreSQL', 'Checking PostgreSQL container health') {
+                        sh '''
+                        status=$(docker inspect --format '{{.State.Status}}' pqrs_postgres)
+                        health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' pqrs_postgres)
+                        echo "pqrs_postgres: state=$status health=$health"
+                        [ "$status" = "running" ] && [ "$health" = "healthy" ]
+                        '''
+                    }
+
+                    githubCheck('Container Backend', 'Checking backend container health') {
+                        sh '''
+                        status=$(docker inspect --format '{{.State.Status}}' pqrs_backend)
+                        health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' pqrs_backend)
+                        echo "pqrs_backend: state=$status health=$health"
+                        [ "$status" = "running" ] && [ "$health" = "healthy" ]
+                        '''
+                    }
+
+                    githubCheck('Container Frontend', 'Checking frontend container health') {
+                        sh '''
+                        status=$(docker inspect --format '{{.State.Status}}' pqrs_frontend)
+                        health=$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' pqrs_frontend)
+                        echo "pqrs_frontend: state=$status health=$health"
+                        [ "$status" = "running" ] && [ "$health" = "healthy" ]
+                        '''
+                    }
+                }
+            }
         }
-    }
-    steps {
-        echo "Entrega de backend y frontend, version ${env.IMAGE_TAG}"
-
-        withCredentials([file(credentialsId: 'pqrs-env', variable: 'ENV_FILE')]) {
-            // Verificar que la credencial corresponde a producción
-            sh 'grep -Eq "^FRONTEND_URL=https://enlace-1755.tech" "$ENV_FILE"'
-
-            // Desplegar servicios
-            sh 'docker compose --env-file "$ENV_FILE" up -d --no-build --wait --wait-timeout 180'
-
-            // Mostrar estado de los servicios
-            sh 'docker compose --env-file "$ENV_FILE" ps'
-            sh 'docker ps --format "table {{.Names}}\\t{{.Status}}\\t{{.Networks}}"'
-
-            // Verificar comunicación Backend - PostgreSQL
-            sh '''
-            docker exec pqrs_backend node -e '
-            const net = require("net");
-            const s = net.connect({host:"pqrs_postgres",port:5432,timeout:5000}, () => {
-                console.log("OK: Backend conectado con PostgreSQL");
-                s.end();
-            });
-            s.on("error", e => {
-                console.error("ERROR Backend-PostgreSQL:", e.message);
-                process.exit(1);
-            });
-            s.on("timeout", () => {
-                console.error("ERROR: Tiempo agotado Backend-PostgreSQL");
-                s.destroy();
-                process.exit(1);
-            });
-            '
-            '''
-
-            // Verificar comunicación Frontend - Backend
-            sh '''
-            docker exec pqrs_frontend node -e '
-            const net = require("net");
-            const s = net.connect({host:"pqrs_backend",port:3000,timeout:5000}, () => {
-                console.log("OK: Frontend conectado con Backend");
-                s.end();
-            });
-            s.on("error", e => {
-                console.error("ERROR Frontend-Backend:", e.message);
-                process.exit(1);
-            });
-            s.on("timeout", () => {
-                console.error("ERROR: Tiempo agotado Frontend-Backend");
-                s.destroy();
-                process.exit(1);
-            });
-            '
-            '''
-        }
-    }
-}
     }
 
     post {
