@@ -396,6 +396,7 @@ export class PqrsService {
         createdAt: true,
         titulo: true,
       },
+      loadEagerRelations: false,
     });
 
     if (!pqrs) {

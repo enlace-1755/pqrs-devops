@@ -19,6 +19,10 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.e2e.example
+
+# Artefactos de pruebas E2E
+pqrs-frontend/test-results/
 
 # Archivos subidos por usuarios
 pqrs-backend/uploads/*

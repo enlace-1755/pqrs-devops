@@ -13,6 +13,7 @@ import { DashboardModule } from './dashboard/dashboard.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { RolesGuard } from './common/guards/roles.guard';
+import { THROTTLE_LIMIT, THROTTLE_TTL } from './common/constants/throttle.constants';
 
 @Module({
   imports: [
@@ -37,7 +38,7 @@ import { RolesGuard } from './common/guards/roles.guard';
       }),
     }),
 
-    ThrottlerModule.forRoot([{ ttl: 60000, limit: 10 }]),
+    ThrottlerModule.forRoot([{ ttl: THROTTLE_TTL, limit: THROTTLE_LIMIT }]),
 
     UsersModule,
     AuthModule,
