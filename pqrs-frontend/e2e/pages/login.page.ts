@@ -21,5 +21,4 @@ export class LoginPage {
     await this.email.fill(email);
     await this.password.fill(password);
     await this.submit.click();
-  }
-}
+  
