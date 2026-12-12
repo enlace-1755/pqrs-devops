@@ -71,6 +71,7 @@ pipeline {
                 }
                 sh 'sed -i "s/^BIND_IP=.*/BIND_IP=$E2E_HOST_IP/" .env.e2e'
                 sh 'sed -i "s|^FRONTEND_URL=.*|FRONTEND_URL=$E2E_BASE_URL|" .env.e2e'
+                sh 'sed -i "s/^FRONTEND_ALLOWED_HOSTS=.*/FRONTEND_ALLOWED_HOSTS=$E2E_HOST_IP,localhost,127.0.0.1/" .env.e2e'
                 sh 'docker compose -p "$E2E_PROJECT" -f docker-compose.yml -f docker-compose.e2e.yml --env-file .env.e2e up -d --build'
                 sh 'bash scripts/wait-for-e2e.sh'
                 dir('pqrs-backend') {
