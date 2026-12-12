@@ -164,7 +164,10 @@ pipeline {
 
         stage('Entrega') {
     when {
-        expression { (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '') ==~ /(origin\/)?(develop|feature\/despliegue)/ }
+        expression {
+            env.BRANCH_NAME == 'main' ||
+            (!env.BRANCH_NAME && env.GIT_BRANCH in ['main', 'origin/main', 'refs/remotes/origin/main'])
+        }
     }
     steps {
         echo "Entrega de backend y frontend, version ${env.IMAGE_TAG}"
